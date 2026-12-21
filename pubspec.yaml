@@ -1,0 +1,36 @@
+
+name: am_car_manager
+description: A.M Car Manager
+publish_to: 'none'
+version: 1.1.0+2
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  shared_preferences: ^2.3.2
+  image_picker: ^1.1.2
+  excel: ^4.0.6
+  path_provider: ^2.1.4
+  share_plus: ^10.1.2
+  file_picker: ^8.1.4
+  intl: ^0.19.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_launcher_icons: ^0.14.4
+
+flutter:
+  uses-material-design: true
+  assets:
+    - file_00000000d82481f4a99ea1e7ba3d8ad2.png
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "file_00000000d82481f4a99ea1e7ba3d8ad2.png"
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: "file_00000000d82481f4a99ea1e7ba3d8ad2.png"

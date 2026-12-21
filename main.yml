@@ -1,0 +1,73 @@
+
+name: Build A.M APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Generate Android
+        run: flutter create --platforms=android .
+
+      - name: Set App compile SDK 36
+        run: |
+          sed -i 's/compileSdk = flutter.compileSdkVersion/compileSdk = 36/' android/app/build.gradle.kts
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Generate A.M app icons
+        run: dart run flutter_launcher_icons
+
+      - name: Fix File Picker compile SDK
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          files = list(Path.home().glob(
+              ".pub-cache/hosted/pub.dev/file_picker-*/android/build.gradle*"
+          ))
+
+          if not files:
+              raise SystemExit("File Picker Gradle file not found")
+
+          fixed = False
+          for p in files:
+              s = p.read_text()
+              s, n = re.subn(
+                  r'(?m)^(\s*compileSdk(?:Version)?\s*=?\s*)34\b',
+                  r'\g<1>36',
+                  s
+              )
+              if n:
+                  p.write_text(s)
+                  fixed = True
+                  print("File Picker compile SDK changed to 36")
+
+          if not fixed:
+              raise SystemExit("Could not update File Picker compile SDK")
+          PY
+
+      - name: Build APK
+        run: flutter build apk --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: AM-APK
+          path: build/app/outputs/flutter-apk/app-release.apk
