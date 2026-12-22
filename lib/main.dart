@@ -69,10 +69,7 @@ class AMApp extends StatelessWidget {
         ),
         inputDecorationTheme: const InputDecorationTheme(
           border: OutlineInputBorder(),
-          contentPadding: EdgeInsets.symmetric(
-            horizontal: 12,
-            vertical: 12,
-          ),
+          contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
         ),
       ),
       home: const Directionality(
@@ -104,8 +101,7 @@ class _HomePageState extends State<HomePage> {
   List> expenses = [];
   List> maintenanceRecords = [];
 
-  DateTime selectedMonth =
-      DateTime(DateTime.now().year, DateTime.now().month);
+  DateTime selectedMonth = DateTime(DateTime.now().year, DateTime.now().month);
 
   final NumberFormat money = NumberFormat('#,##0', 'en_US');
   final DateFormat dateFormat = DateFormat('yyyy-MM-dd');
@@ -128,12 +124,10 @@ class _HomePageState extends State<HomePage> {
       'تشرين الثاني',
       'كانون الأول',
     ];
-
     return '${d.month.toString().padLeft(2, '0')} - ${months[d.month - 1]} ${d.year}';
   }
 
-  bool sameMonth(DateTime a, DateTime b) =>
-      a.year == b.year && a.month == b.month;
+  bool sameMonth(DateTime a, DateTime b) => a.year == b.year && a.month == b.month;
 
   List> get filteredExpenses => expenses.where((e) {
         final d = DateTime.tryParse('${e['date'] ?? ''}');
@@ -147,8 +141,7 @@ class _HomePageState extends State<HomePage> {
 
   int get maintenanceTotal => maintenanceRecords.fold<int>(
         0,
-        (sum, record) =>
-            sum + ((record['amount'] as num?)?.toInt() ?? 0),
+        (sum, record) => sum + ((record['amount'] as num?)?.toInt() ?? 0),
       );
 
   @override
@@ -160,7 +153,6 @@ class _HomePageState extends State<HomePage> {
   Future<void> loadData() async {
     try {
       prefs = await SharedPreferences.getInstance();
-
       carType = prefs!.getString('carType') ?? '';
       plate = prefs!.getString('plate') ?? '';
       photoPath = prefs!.getString('photoPath') ?? '';
@@ -168,10 +160,8 @@ class _HomePageState extends State<HomePage> {
       nextOilKm = prefs!.getInt('nextOilKm') ?? 5000;
 
       final raw = prefs!.getString('expenses');
-
       if (raw != null && raw.isNotEmpty) {
         final decoded = jsonDecode(raw);
-
         if (decoded is List) {
           expenses = decoded
               .whereType()
@@ -180,12 +170,9 @@ class _HomePageState extends State<HomePage> {
         }
       }
 
-      final maintenanceRaw =
-          prefs!.getString('maintenanceRecords');
-
+      final maintenanceRaw = prefs!.getString('maintenanceRecords');
       if (maintenanceRaw != null && maintenanceRaw.isNotEmpty) {
         final decodedMaintenance = jsonDecode(maintenanceRaw);
-
         if (decodedMaintenance is List) {
           maintenanceRecords = decodedMaintenance
               .whereType()
@@ -198,34 +185,25 @@ class _HomePageState extends State<HomePage> {
     }
 
     if (!mounted) return;
-
     setState(() {
-      selectedMonth = DateTime(
-        DateTime.now().year,
-        DateTime.now().month,
-      );
+      selectedMonth = DateTime(DateTime.now().year, DateTime.now().month);
       loading = false;
     });
   }
 
   Future<void> saveData() async {
     prefs ??= await SharedPreferences.getInstance();
-
     await prefs!.setString('carType', carType);
     await prefs!.setString('plate', plate);
     await prefs!.setString('photoPath', photoPath);
     await prefs!.setInt('currentKm', currentKm);
     await prefs!.setInt('nextOilKm', nextOilKm);
     await prefs!.setString('expenses', jsonEncode(expenses));
-    await prefs!.setString(
-      'maintenanceRecords',
-      jsonEncode(maintenanceRecords),
-    );
+    await prefs!.setString('maintenanceRecords', jsonEncode(maintenanceRecords));
   }
 
   void message(String text) {
     if (!mounted) return;
-
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(text)));
@@ -246,16 +224,12 @@ class _HomePageState extends State<HomePage> {
             TextField(
               controller: type,
               textInputAction: TextInputAction.next,
-              decoration: const InputDecoration(
-                labelText: 'نوع السيارة',
-              ),
+              decoration: const InputDecoration(labelText: 'نوع السيارة'),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: number,
-              decoration: const InputDecoration(
-                labelText: 'رقم اللوحة',
-              ),
+              decoration: const InputDecoration(labelText: 'رقم اللوحة'),
             ),
           ],
         ),
@@ -277,7 +251,6 @@ class _HomePageState extends State<HomePage> {
         carType = type.text.trim();
         plate = number.text.trim();
       });
-
       await saveData();
       message('تم حفظ بيانات السيارة');
     }
@@ -301,17 +274,13 @@ class _HomePageState extends State<HomePage> {
             TextField(
               controller: current,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
-                labelText: 'العداد الحالي (كم)',
-              ),
+              decoration: const InputDecoration(labelText: 'العداد الحالي (كم)'),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: next,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
-                labelText: 'عداد تغيير الزيت القادم',
-              ),
+              decoration: const InputDecoration(labelText: 'عداد تغيير الزيت القادم'),
             ),
           ],
         ),
@@ -331,7 +300,6 @@ class _HomePageState extends State<HomePage> {
     if (result == true && mounted) {
       final c = int.tryParse(current.text.trim());
       final n = int.tryParse(next.text.trim());
-
       if (c == null || n == null || c < 0 || n < 0) {
         message('يرجى إدخال أرقام صحيحة');
       } else {
@@ -339,7 +307,6 @@ class _HomePageState extends State<HomePage> {
           currentKm = c;
           nextOilKm = n;
         });
-
         await saveData();
         message('تم حفظ بيانات العداد');
       }
@@ -351,298 +318,49 @@ class _HomePageState extends State<HomePage> {
 
   Future<void> addExpense({int? editIndex}) async {
     final old = editIndex == null ? null : expenses[editIndex];
+    final amount = TextEditingController(text: old == null ? '' : '${old['amount'] ?? ''}');
+    final km = TextEditingController(text: old == null ? '' : '${old['km'] ?? ''}');
+    final notes = TextEditingController(text: old == null ? '' : '${old['notes'] ?? ''}');
 
-    final amount = TextEditingController(
-      text: old == null ? '' : '${old['amount'] ?? ''}',
-    );
-
-    final km = TextEditingController(
-      text: old == null ? '' : '${old['km'] ?? ''}',
-    );
-
-    final notes = TextEditingController(
-      text: old == null ? '' : '${old['notes'] ?? ''}',
-    );
-
-    String oldCategory = '${old?['category'] ?? ''}';
-
+    final oldCategory = '${old?['category'] ?? ''}';
     final categories = <String>[
       ...expenseCategories,
-      if (oldCategory.isNotEmpty &&
-          !expenseCategories.contains(oldCategory))
-        oldCategory,
+      if (oldCategory.isNotEmpty && !expenseCategories.contains(oldCategory)) oldCategory,
     ];
-
-    String category = categories.contains(oldCategory)
-        ? oldCategory
-        : categories.first;
-
-    DateTime date = DateTime.tryParse(
-          '${old?['date'] ?? ''}',
-        ) ??
-        DateTime.now();
+    String category = categories.contains(oldCategory) ? oldCategory : categories.first;
+    DateTime date = DateTime.tryParse('${old?['date'] ?? ''}') ?? DateTime.now();
 
     final result = await showDialog>(
       context: context,
       useRootNavigator: true,
       builder: (dialogContext) => StatefulBuilder(
         builder: (dialogContext, refreshDialog) => AlertDialog(
-          title: Text(
-            old == null ? 'إضافة مصروف' : 'تعديل المصروف',
-          ),
+          title: Text(old == null ? 'إضافة مصروف' : 'تعديل المصروف'),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 DropdownButtonFormField<String>(
-                  value: category,
-                  decoration: const InputDecoration(
-                    labelText: 'الفئة',
-                  ),
+                  initialValue: category,
+                  decoration: const InputDecoration(labelText: 'الفئة'),
                   items: categories
-                      .map(
-                        (v) => DropdownMenuItem(
-                          value: v,
-                          child: Text(v),
-                        ),
-                      )
+                      .map((v) => DropdownMenuItem(value: v, child: Text(v)))
                       .toList(),
                   onChanged: (v) {
-                    if (v != null) {
-                      refreshDialog(() => category = v);
-                    }
+                    if (v != null) refreshDialog(() => category = v);
                   },
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: amount,
                   keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    labelText: 'المبلغ بالليرة السورية',
-                  ),
+                  decoration: const InputDecoration(labelText: 'المبلغ بالليرة السورية'),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: km,
                   keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    labelText: 'قراءة العداد (اختياري)',
-                  ),
-                ),
-                const SizedBox(height: 8),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(
-                    'التاريخ: ${dateFormat.format(date)}',
-                  ),
-                  trailing: const Icon(Icons.calendar_month),
-                  onTap: () async {
-                    final picked = await showDatePicker(
-                      context: dialogContext,
-                      initialDate: date,
-                      firstDate: DateTime(2000),
-                      lastDate: DateTime(2100),
-                    );
-
-                    if (picked != null) {
-                      refreshDialog(() => date = picked);
-                    }
-                  },
-                ),
-                TextField(
-                  controller: notes,
-                  maxLines: 3,
-                  decoration: const InputDecoration(
-                    labelText: 'الوصف والملاحظات',
-                  ),
-                ),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('إلغاء'),
-            ),
-            FilledButton(
-              onPressed: () {
-                final value = int.tryParse(amount.text.trim());
-                final kmText = km.text.trim();
-                final kmValue =
-                    kmText.isEmpty ? null : int.tryParse(kmText);
-
-                if (value == null ||
-                    value <= 0 ||
-                    (kmText.isNotEmpty &&
-                        (kmValue == null || kmValue < 0))) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        'تحقق من المبلغ وقراءة العداد',
-                      ),
-                    ),
-                  );
-                  return;
-                }
-
-                Navigator.of(dialogContext).pop({
-                  'category': category,
-                  'amount': value,
-                  'km': kmValue,
-                  'date': date.toIso8601String(),
-                  'notes': notes.text.trim(),
-                });
-              },
-              child: Text(
-                old == null ? 'إضافة' : 'حفظ التعديل',
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-
-    if (result != null && mounted) {
-      final enteredKm = result['km'] as int?;
-
-      setState(() {
-        if (editIndex == null) {
-          expenses.insert(0, result);
-
-          if (enteredKm != null && enteredKm > currentKm) {
-            currentKm = enteredKm;
-          }
-        } else if (editIndex >= 0 &&
-            editIndex < expenses.length) {
-          expenses[editIndex] = result;
-        }
-
-        final d = DateTime.parse(result['date'] as String);
-        selectedMonth = DateTime(d.year, d.month);
-      });
-
-      await saveData();
-
-      message(
-        old == null
-            ? 'تمت إضافة المصروف'
-            : 'تم تعديل المصروف',
-      );
-    }
-
-    amount.dispose();
-    km.dispose();
-    notes.dispose();
-  }
-
-  Future<void> deleteExpense(int index) async {
-    if (index < 0 || index >= expenses.length) return;
-
-    final yes = await showDialog<bool>(
-      context: context,
-      builder: (dctx) => AlertDialog(
-        title: const Text('حذف المصروف'),
-        content: const Text('هل تريد حذف هذا المصروف؟'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dctx, false),
-            child: const Text('إلغاء'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dctx, true),
-            child: const Text('حذف'),
-          ),
-        ],
-      ),
-    );
-
-    if (yes == true && mounted) {
-      setState(() => expenses.removeAt(index));
-
-      await saveData();
-      message('تم حذف المصروف');
-    }
-  }
-
-  // =====================================================
-  // سجل الصيانة المستقل
-  // =====================================================
-
-  Future<void> addMaintenance({int? editIndex}) async {
-    final old = editIndex == null
-        ? null
-        : maintenanceRecords[editIndex];
-
-    final amount = TextEditingController(
-      text: old == null ? '' : '${old['amount'] ?? ''}',
-    );
-
-    final km = TextEditingController(
-      text: old == null ? '' : '${old['km'] ?? ''}',
-    );
-
-    final notes = TextEditingController(
-      text: old == null ? '' : '${old['notes'] ?? ''}',
-    );
-
-    final oldType = '${old?['type'] ?? ''}';
-
-    final types = <String>[
-      ...maintenanceTypes,
-      if (oldType.isNotEmpty && !maintenanceTypes.contains(oldType))
-        oldType,
-    ];
-
-    String type = types.contains(oldType) ? oldType : types.first;
-
-    DateTime date = DateTime.tryParse('${old?['date'] ?? ''}') ??
-        DateTime.now();
-
-    final result = await showDialog>(
-      context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (dialogContext, refreshDialog) => AlertDialog(
-          title: Text(
-            old == null ? 'إضافة عملية صيانة' : 'تعديل عملية صيانة',
-          ),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                DropdownButtonFormField<String>(
-                  value: type,
-                  decoration: const InputDecoration(
-                    labelText: 'نوع الصيانة',
-                  ),
-                  items: types
-                      .map(
-                        (v) => DropdownMenuItem(
-                          value: v,
-                          child: Text(v),
-                        ),
-                      )
-                      .toList(),
-                  onChanged: (v) {
-                    if (v != null) {
-                      refreshDialog(() => type = v);
-                    }
-                  },
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: amount,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    labelText: 'التكلفة بالليرة السورية',
-                  ),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: km,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    labelText: 'قراءة العداد (اختياري)',
-                  ),
+                  decoration: const InputDecoration(labelText: 'قراءة العداد (اختياري)'),
                 ),
                 const SizedBox(height: 8),
                 ListTile(
@@ -656,46 +374,170 @@ class _HomePageState extends State<HomePage> {
                       firstDate: DateTime(2000),
                       lastDate: DateTime(2100),
                     );
-
-                    if (picked != null) {
-                      refreshDialog(() => date = picked);
-                    }
+                    if (picked != null) refreshDialog(() => date = picked);
                   },
                 ),
                 TextField(
                   controller: notes,
                   maxLines: 3,
-                  decoration: const InputDecoration(
-                    labelText: 'ملاحظات الصيانة',
-                  ),
+                  decoration: const InputDecoration(labelText: 'الوصف والملاحظات'),
                 ),
               ],
             ),
           ),
           actions: [
             TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
+              onPressed: () => Navigator.of(dialogContext).pop(),
               child: const Text('إلغاء'),
             ),
             FilledButton(
               onPressed: () {
                 final value = int.tryParse(amount.text.trim());
                 final kmText = km.text.trim();
-                final kmValue =
-                    kmText.isEmpty ? null : int.tryParse(kmText);
-
-                if (value == null ||
-                    value <= 0 ||
-                    (kmText.isNotEmpty &&
-                        (kmValue == null || kmValue < 0))) {
+                final kmValue = kmText.isEmpty ? null : int.tryParse(kmText);
+                if (value == null || value <= 0 || (kmText.isNotEmpty && (kmValue == null || kmValue < 0))) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('تحقق من التكلفة وقراءة العداد'),
-                    ),
+                    const SnackBar(content: Text('تحقق من المبلغ وقراءة العداد')),
                   );
                   return;
                 }
+                Navigator.of(dialogContext).pop({
+                  'category': category,
+                  'amount': value,
+                  'km': kmValue,
+                  'date': date.toIso8601String(),
+                  'notes': notes.text.trim(),
+                });
+              },
+              child: Text(old == null ? 'إضافة' : 'حفظ التعديل'),
+            ),
+          ],
+        ),
+      ),
+    );
 
+    if (result != null && mounted) {
+      final enteredKm = result['km'] as int?;
+      setState(() {
+        if (editIndex == null) {
+          expenses.insert(0, result);
+          if (enteredKm != null && enteredKm > currentKm) {
+            currentKm = enteredKm;
+          }
+        } else if (editIndex >= 0 && editIndex < expenses.length) {
+          expenses[editIndex] = result;
+        }
+        final d = DateTime.parse(result['date'] as String);
+        selectedMonth = DateTime(d.year, d.month);
+      });
+      await saveData();
+      message(old == null ? 'تمت إضافة المصروف' : 'تم تعديل المصروف');
+    }
+
+    amount.dispose();
+    km.dispose();
+    notes.dispose();
+  }
+
+  Future<void> deleteExpense(int index) async {
+    if (index < 0 || index >= expenses.length) return;
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (dctx) => AlertDialog(
+        title: const Text('حذف المصروف'),
+        content: const Text('هل تريد حذف هذا المصروف؟'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dctx, false), child: const Text('إلغاء')),
+          FilledButton(onPressed: () => Navigator.pop(dctx, true), child: const Text('حذف')),
+        ],
+      ),
+    );
+    if (yes == true && mounted) {
+      setState(() => expenses.removeAt(index));
+      await saveData();
+      message('تم حذف المصروف');
+    }
+  }
+
+  Future<void> addMaintenance({int? editIndex}) async {
+    final old = editIndex == null ? null : maintenanceRecords[editIndex];
+    final amount = TextEditingController(text: old == null ? '' : '${old['amount'] ?? ''}');
+    final km = TextEditingController(text: old == null ? '' : '${old['km'] ?? ''}');
+    final notes = TextEditingController(text: old == null ? '' : '${old['notes'] ?? ''}');
+
+    final oldType = '${old?['type'] ?? ''}';
+    final types = <String>[
+      ...maintenanceTypes,
+      if (oldType.isNotEmpty && !maintenanceTypes.contains(oldType)) oldType,
+    ];
+    String type = types.contains(oldType) ? oldType : types.first;
+    DateTime date = DateTime.tryParse('${old?['date'] ?? ''}') ?? DateTime.now();
+
+    final result = await showDialog>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, refreshDialog) => AlertDialog(
+          title: Text(old == null ? 'إضافة عملية صيانة' : 'تعديل عملية صيانة'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                DropdownButtonFormField<String>(
+                  initialValue: type,
+                  decoration: const InputDecoration(labelText: 'نوع الصيانة'),
+                  items: types.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
+                  onChanged: (v) {
+                    if (v != null) refreshDialog(() => type = v);
+                  },
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: amount,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(labelText: 'التكلفة بالليرة السورية'),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: km,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(labelText: 'قراءة العداد (اختياري)'),
+                ),
+                const SizedBox(height: 8),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text('التاريخ: ${dateFormat.format(date)}'),
+                  trailing: const Icon(Icons.calendar_month),
+                  onTap: () async {
+                    final picked = await showDatePicker(
+                      context: dialogContext,
+                      initialDate: date,
+                      firstDate: DateTime(2000),
+                      lastDate: DateTime(2100),
+                    );
+                    if (picked != null) refreshDialog(() => date = picked);
+                  },
+                ),
+                TextField(
+                  controller: notes,
+                  maxLines: 3,
+                  decoration: const InputDecoration(labelText: 'ملاحظات الصيانة'),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إلغاء')),
+            FilledButton(
+              onPressed: () {
+                final value = int.tryParse(amount.text.trim());
+                final kmText = km.text.trim();
+                final kmValue = kmText.isEmpty ? null : int.tryParse(kmText);
+                if (value == null || value <= 0 || (kmText.isNotEmpty && (kmValue == null || kmValue < 0))) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('تحقق من التكلفة وقراءة العداد')),
+                  );
+                  return;
+                }
                 Navigator.pop(dialogContext, {
                   'type': type,
                   'amount': value,
@@ -713,19 +555,16 @@ class _HomePageState extends State<HomePage> {
 
     if (result != null && mounted) {
       final enteredKm = result['km'] as int?;
-
       setState(() {
         if (editIndex == null) {
           maintenanceRecords.insert(0, result);
           if (enteredKm != null && enteredKm > currentKm) {
             currentKm = enteredKm;
           }
-        } else if (editIndex >= 0 &&
-            editIndex < maintenanceRecords.length) {
+        } else if (editIndex >= 0 && editIndex < maintenanceRecords.length) {
           maintenanceRecords[editIndex] = result;
         }
       });
-
       await saveData();
       message(old == null ? 'تمت إضافة الصيانة' : 'تم تعديل الصيانة');
     }
@@ -737,25 +576,17 @@ class _HomePageState extends State<HomePage> {
 
   Future<void> deleteMaintenance(int index) async {
     if (index < 0 || index >= maintenanceRecords.length) return;
-
     final yes = await showDialog<bool>(
       context: context,
       builder: (dctx) => AlertDialog(
         title: const Text('حذف عملية الصيانة'),
         content: const Text('هل تريد حذف عملية الصيانة هذه؟'),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dctx, false),
-            child: const Text('إلغاء'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dctx, true),
-            child: const Text('حذف'),
-          ),
+          TextButton(onPressed: () => Navigator.pop(dctx, false), child: const Text('إلغاء')),
+          FilledButton(onPressed: () => Navigator.pop(dctx, true), child: const Text('حذف')),
         ],
       ),
     );
-
     if (yes == true && mounted) {
       setState(() => maintenanceRecords.removeAt(index));
       await saveData();
@@ -777,29 +608,19 @@ class _HomePageState extends State<HomePage> {
         ),
       ),
     );
-
     if (mounted) setState(() {});
   }
 
   Future<void> choosePhoto() async {
     try {
-      final picked = await ImagePicker().pickImage(
-        source: ImageSource.gallery,
-        imageQuality: 85,
-      );
-
+      final picked = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 85);
       if (picked == null) return;
-
       final dir = await getApplicationDocumentsDirectory();
-
       final saved = await File(picked.path).copy(
         '${dir.path}/am_car_photo${DateTime.now().millisecondsSinceEpoch}.jpg',
       );
-
       if (!mounted) return;
-
       setState(() => photoPath = saved.path);
-
       await saveData();
     } catch (e) {
       message('تعذر اختيار الصورة: $e');
@@ -809,21 +630,12 @@ class _HomePageState extends State<HomePage> {
   List<DateTime> get availableMonths {
     final map = <String, DateTime>{};
     final now = DateTime.now();
-
     map[monthKey(now)] = DateTime(now.year, now.month);
-
     for (final e in expenses) {
       final d = DateTime.tryParse('${e['date'] ?? ''}');
-
-      if (d != null) {
-        map[monthKey(d)] = DateTime(d.year, d.month);
-      }
+      if (d != null) map[monthKey(d)] = DateTime(d.year, d.month);
     }
-
-    final list = map.values.toList()
-      ..sort((a, b) => b.compareTo(a));
-
-    return list;
+    return map.values.toList()..sort((a, b) => b.compareTo(a));
   }
 
   Future<void> selectMonth() async {
@@ -834,17 +646,12 @@ class _HomePageState extends State<HomePage> {
           shrinkWrap: true,
           children: [
             const ListTile(
-              title: Text(
-                'اختر الشهر',
-                style: TextStyle(fontWeight: FontWeight.bold),
-              ),
+              title: Text('اختر الشهر', style: TextStyle(fontWeight: FontWeight.bold)),
             ),
             ...availableMonths.map(
               (m) => ListTile(
                 leading: Icon(
-                  sameMonth(m, selectedMonth)
-                      ? Icons.radio_button_checked
-                      : Icons.radio_button_off,
+                  sameMonth(m, selectedMonth) ? Icons.radio_button_checked : Icons.radio_button_off,
                 ),
                 title: Text(monthLabel(m)),
                 onTap: () => Navigator.pop(ctx, m),
@@ -854,10 +661,7 @@ class _HomePageState extends State<HomePage> {
         ),
       ),
     );
-
-    if (picked != null && mounted) {
-      setState(() => selectedMonth = picked);
-    }
+    if (picked != null && mounted) setState(() => selectedMonth = picked);
   }
 
   Future<void> openExpenseRegister() async {
@@ -875,62 +679,41 @@ class _HomePageState extends State<HomePage> {
         ),
       ),
     );
-
-    if (mounted) {
-      setState(() {});
-    }
+    if (mounted) setState(() {});
   }
 
   Map<String, int> lastThreeMonths() {
     final now = DateTime.now();
     final result = <String, int>{};
-
     for (var i = 2; i >= 0; i--) {
       final d = DateTime(now.year, now.month - i);
       result[monthKey(d)] = 0;
     }
-
     for (final e in expenses) {
       final d = DateTime.tryParse('${e['date'] ?? ''}');
-
       if (d != null && result.containsKey(monthKey(d))) {
-        result[monthKey(d)] =
-            result[monthKey(d)]! +
-            ((e['amount'] as num?)?.toInt() ?? 0);
+        result[monthKey(d)] = result[monthKey(d)]! + ((e['amount'] as num?)?.toInt() ?? 0);
       }
     }
-
     return result;
   }
 
-  Map<String, dynamic> makeBackupData() {
-    return {
-      'carType': carType,
-      'plate': plate,
-      'photoPath': photoPath,
-      'currentKm': currentKm,
-      'nextOilKm': nextOilKm,
-      'expenses': expenses,
-      'maintenanceRecords': maintenanceRecords,
-    };
-  }
+  Map<String, dynamic> makeBackupData() => {
+        'carType': carType,
+        'plate': plate,
+        'photoPath': photoPath,
+        'currentKm': currentKm,
+        'nextOilKm': nextOilKm,
+        'expenses': expenses,
+        'maintenanceRecords': maintenanceRecords,
+      };
 
   Future<void> backup() async {
     try {
-      final data = makeBackupData();
-
       final dir = await getTemporaryDirectory();
       final file = File('${dir.path}/AM_Backup.json');
-
-      await file.writeAsString(
-        jsonEncode(data),
-        flush: true,
-      );
-
-      await Share.shareXFiles(
-        [XFile(file.path)],
-        text: 'نسخة احتياطية من A.M',
-      );
+      await file.writeAsString(jsonEncode(makeBackupData()), flush: true);
+      await Share.shareXFiles([XFile(file.path)], text: 'نسخة احتياطية من A.M');
     } catch (e) {
       message('فشل إنشاء النسخة الاحتياطية: $e');
     }
@@ -938,12 +721,7 @@ class _HomePageState extends State<HomePage> {
 
   Future<void> saveBackupToDevice() async {
     try {
-      final data = makeBackupData();
-
-      final bytes = Uint8List.fromList(
-        utf8.encode(jsonEncode(data)),
-      );
-
+      final bytes = Uint8List.fromList(utf8.encode(jsonEncode(makeBackupData())));
       final savedPath = await FilePicker.platform.saveFile(
         dialogTitle: 'حفظ النسخة الاحتياطية',
         fileName: 'AM_Backup.json',
@@ -951,12 +729,10 @@ class _HomePageState extends State<HomePage> {
         allowedExtensions: ['json'],
         bytes: bytes,
       );
-
       if (savedPath == null) {
         message('تم إلغاء حفظ النسخة');
         return;
       }
-
       message('تم حفظ النسخة الاحتياطية');
     } catch (e) {
       message('تعذر حفظ النسخة على الجهاز: $e');
@@ -969,50 +745,34 @@ class _HomePageState extends State<HomePage> {
         type: FileType.custom,
         allowedExtensions: ['json'],
       );
+      if (picked == null || picked.files.isEmpty || picked.files.single.path == null) return;
 
-      if (picked == null ||
-          picked.files.isEmpty ||
-          picked.files.single.path == null) {
-        return;
-      }
-
-      final data = jsonDecode(
-        await File(picked.files.single.path!).readAsString(),
-      ) as Map<String, dynamic>;
+      final data = jsonDecode(await File(picked.files.single.path!).readAsString())
+          as Map<String, dynamic>;
 
       final restoredExpenses = (data['expenses'] as List? ?? [])
           .whereType()
           .map((e) => Map<String, dynamic>.from(e))
           .toList();
 
-      final restoredMaintenance =
-          (data['maintenanceRecords'] as List? ?? [])
-              .whereType()
-              .map((e) => Map<String, dynamic>.from(e))
-              .toList();
+      final restoredMaintenance = (data['maintenanceRecords'] as List? ?? [])
+          .whereType()
+          .map((e) => Map<String, dynamic>.from(e))
+          .toList();
 
       if (!mounted) return;
-
       setState(() {
         carType = data['carType'] ?? '';
         plate = data['plate'] ?? '';
         photoPath = data['photoPath'] ?? '';
-
-        currentKm =
-            (data['currentKm'] as num?)?.toInt() ?? 0;
-
-        nextOilKm =
-            (data['nextOilKm'] as num?)?.toInt() ?? 5000;
-
+        currentKm = (data['currentKm'] as num?)?.toInt() ?? 0;
+        nextOilKm = (data['nextOilKm'] as num?)?.toInt() ?? 5000;
         expenses = restoredExpenses;
         maintenanceRecords = restoredMaintenance;
-
         final now = DateTime.now();
         selectedMonth = DateTime(now.year, now.month);
       });
-
       await saveData();
-
       message('تمت استعادة البيانات');
     } catch (e) {
       message('تعذرت استعادة النسخة: $e');
@@ -1023,7 +783,6 @@ class _HomePageState extends State<HomePage> {
     try {
       final book = Excel.createExcel();
       final sheet = book['المصاريف'];
-
       sheet.appendRow([
         TextCellValue('التاريخ'),
         TextCellValue('الفئة'),
@@ -1031,14 +790,10 @@ class _HomePageState extends State<HomePage> {
         TextCellValue('قراءة العداد'),
         TextCellValue('الملاحظات'),
       ]);
-
       for (final e in expenses) {
         final d = DateTime.tryParse('${e['date'] ?? ''}');
-
         sheet.appendRow([
-          TextCellValue(
-            d == null ? '' : dateFormat.format(d),
-          ),
+          TextCellValue(d == null ? '' : dateFormat.format(d)),
           TextCellValue('${e['category'] ?? ''}'),
           IntCellValue((e['amount'] as num?)?.toInt() ?? 0),
           TextCellValue('${e['km'] ?? ''}'),
@@ -1047,7 +802,6 @@ class _HomePageState extends State<HomePage> {
       }
 
       final maintenanceSheet = book['الصيانة'];
-
       maintenanceSheet.appendRow([
         TextCellValue('التاريخ'),
         TextCellValue('نوع الصيانة'),
@@ -1055,14 +809,10 @@ class _HomePageState extends State<HomePage> {
         TextCellValue('قراءة العداد'),
         TextCellValue('الملاحظات'),
       ]);
-
       for (final e in maintenanceRecords) {
         final d = DateTime.tryParse('${e['date'] ?? ''}');
-
         maintenanceSheet.appendRow([
-          TextCellValue(
-            d == null ? '' : dateFormat.format(d),
-          ),
+          TextCellValue(d == null ? '' : dateFormat.format(d)),
           TextCellValue('${e['type'] ?? ''}'),
           IntCellValue((e['amount'] as num?)?.toInt() ?? 0),
           TextCellValue('${e['km'] ?? ''}'),
@@ -1071,42 +821,25 @@ class _HomePageState extends State<HomePage> {
       }
 
       final bytes = book.encode();
-
-      if (bytes == null) {
-        throw Exception('تعذر إنشاء ملف Excel');
-      }
+      if (bytes == null) throw Exception('تعذر إنشاء ملف Excel');
 
       final dir = await getTemporaryDirectory();
       final file = File('${dir.path}/AM_Expenses.xlsx');
-
       await file.writeAsBytes(bytes, flush: true);
-
-      await Share.shareXFiles(
-        [XFile(file.path)],
-        text: 'تقرير مصاريف وصيانة السيارة A.M',
-      );
+      await Share.shareXFiles([XFile(file.path)], text: 'تقرير مصاريف وصيانة السيارة A.M');
     } catch (e) {
       message('فشل تصدير Excel: $e');
     }
   }
 
-  Widget sectionCard({
-    required String title,
-    required Widget child,
-  }) {
+  Widget sectionCard({required String title, required Widget child}) {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(15),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              title,
-              style: const TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
+            Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
             const SizedBox(height: 12),
             child,
           ],
@@ -1118,18 +851,12 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     if (loading) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
     final remaining = nextOilKm - currentKm;
     final compare = lastThreeMonths();
-
-    final maxAmount = compare.values.fold<int>(
-      0,
-      (a, b) => a > b ? a : b,
-    );
+    final maxAmount = compare.values.fold<int>(0, (a, b) => a > b ? a : b);
 
     return Scaffold(
       appBar: AppBar(
@@ -1140,19 +867,10 @@ class _HomePageState extends State<HomePage> {
               width: 42,
               height: 42,
               fit: BoxFit.contain,
-              errorBuilder: (_, __, ___) => const Icon(
-                Icons.directions_car,
-                size: 38,
-              ),
+              errorBuilder: (_, __, ___) => const Icon(Icons.directions_car, size: 38),
             ),
             const SizedBox(width: 8),
-            const Text(
-              'A.M',
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 22,
-              ),
-            ),
+            const Text('A.M', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 22)),
           ],
         ),
         actions: [
@@ -1166,22 +884,10 @@ class _HomePageState extends State<HomePage> {
               if (v == 'restore') restore();
             },
             itemBuilder: (_) => const [
-              PopupMenuItem(
-                value: 'excel',
-                child: Text('تصدير Excel'),
-              ),
-              PopupMenuItem(
-                value: 'backup',
-                child: Text('نسخة احتياطية ومشاركة'),
-              ),
-              PopupMenuItem(
-                value: 'saveBackup',
-                child: Text('حفظ نسخة احتياطية على الجهاز'),
-              ),
-              PopupMenuItem(
-                value: 'restore',
-                child: Text('استعادة نسخة'),
-              ),
+              PopupMenuItem(value: 'excel', child: Text('تصدير Excel')),
+              PopupMenuItem(value: 'backup', child: Text('نسخة احتياطية ومشاركة')),
+              PopupMenuItem(value: 'saveBackup', child: Text('حفظ نسخة احتياطية على الجهاز')),
+              PopupMenuItem(value: 'restore', child: Text('استعادة نسخة')),
             ],
           ),
         ],
@@ -1199,10 +905,7 @@ class _HomePageState extends State<HomePage> {
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(10),
-                child: Text(
-                  loadError!,
-                  style: const TextStyle(color: Colors.red),
-                ),
+                child: Text(loadError!, style: const TextStyle(color: Colors.red)),
               ),
             ),
           Card(
@@ -1214,20 +917,12 @@ class _HomePageState extends State<HomePage> {
                   child: SizedBox(
                     height: 175,
                     width: double.infinity,
-                    child: photoPath.isNotEmpty &&
-                            File(photoPath).existsSync()
-                        ? Image.file(
-                            File(photoPath),
-                            fit: BoxFit.cover,
-                          )
+                    child: photoPath.isNotEmpty && File(photoPath).existsSync()
+                        ? Image.file(File(photoPath), fit: BoxFit.cover)
                         : Container(
                             color: const Color(0xFFDCE8E6),
                             child: const Center(
-                              child: Icon(
-                                Icons.add_a_photo,
-                                size: 52,
-                                color: amColor,
-                              ),
+                              child: Icon(Icons.add_a_photo, size: 52, color: amColor),
                             ),
                           ),
                   ),
@@ -1235,21 +930,13 @@ class _HomePageState extends State<HomePage> {
                 ListTile(
                   title: Text(
                     carType.isEmpty ? 'أضف نوع السيارة' : carType,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 19,
-                    ),
+                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 19),
                   ),
-                  subtitle: Text(
-                    plate.isEmpty ? 'أضف رقم اللوحة' : plate,
-                  ),
+                  subtitle: Text(plate.isEmpty ? 'أضف رقم اللوحة' : plate),
                   trailing: IconButton(
                     tooltip: 'تعديل بيانات السيارة',
                     onPressed: editCar,
-                    icon: const Icon(
-                      Icons.edit,
-                      color: amColor,
-                    ),
+                    icon: const Icon(Icons.edit, color: amColor),
                   ),
                 ),
                 TextButton.icon(
@@ -1273,10 +960,7 @@ class _HomePageState extends State<HomePage> {
                         const Text('العداد الحالي'),
                         Text(
                           money.format(currentKm),
-                          style: const TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.bold,
-                          ),
+                          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
                         ),
                       ],
                     ),
@@ -1285,10 +969,7 @@ class _HomePageState extends State<HomePage> {
                         const Text('تغيير الزيت القادم'),
                         Text(
                           money.format(nextOilKm),
-                          style: const TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.bold,
-                          ),
+                          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
                         ),
                       ],
                     ),
@@ -1302,9 +983,7 @@ class _HomePageState extends State<HomePage> {
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
-                    color: remaining <= 500
-                        ? Colors.red
-                        : Colors.green,
+                    color: remaining <= 500 ? Colors.red : Colors.green,
                   ),
                 ),
                 Align(
@@ -1326,11 +1005,7 @@ class _HomePageState extends State<HomePage> {
               children: [
                 Text(
                   '${money.format(total)} ل.س',
-                  style: const TextStyle(
-                    fontSize: 27,
-                    fontWeight: FontWeight.bold,
-                    color: amColor,
-                  ),
+                  style: const TextStyle(fontSize: 27, fontWeight: FontWeight.bold, color: amColor),
                 ),
                 Text('${filteredExpenses.length} مصروف'),
                 Align(
@@ -1352,20 +1027,13 @@ class _HomePageState extends State<HomePage> {
               children: compare.entries.map((entry) {
                 final parts = entry.key.split('-');
                 final monthNum = int.tryParse(parts.last) ?? 0;
-
                 final height = maxAmount == 0
                     ? 5.0
-                    : (100.0 * entry.value / maxAmount)
-                        .clamp(5.0, 100.0)
-                        .toDouble();
-
+                    : (100.0 * entry.value / maxAmount).clamp(5.0, 100.0).toDouble();
                 return Expanded(
                   child: Column(
                     children: [
-                      Text(
-                        money.format(entry.value),
-                        style: const TextStyle(fontSize: 10),
-                      ),
+                      Text(money.format(entry.value), style: const TextStyle(fontSize: 10)),
                       const SizedBox(height: 6),
                       Container(
                         height: height,
@@ -1388,26 +1056,11 @@ class _HomePageState extends State<HomePage> {
             child: ListTile(
               leading: const CircleAvatar(
                 backgroundColor: Color(0xFFDCE8E6),
-                child: Icon(
-                  Icons.receipt_long,
-                  color: amColor,
-                ),
+                child: Icon(Icons.receipt_long, color: amColor),
               ),
-              title: const Text(
-                'سجل المصاريف',
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 17,
-                ),
-              ),
-              subtitle: const Text(
-                'عرض المصاريف والبحث والتصفية حسب الشهر والنوع',
-              ),
-              trailing: const Icon(
-                Icons.arrow_forward_ios,
-                color: amColor,
-                size: 18,
-              ),
+              title: const Text('سجل المصاريف', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
+              subtitle: const Text('عرض المصاريف والبحث والتصفية حسب الشهر والنوع'),
+              trailing: const Icon(Icons.arrow_forward_ios, color: amColor, size: 18),
               onTap: openExpenseRegister,
             ),
           ),
@@ -1416,26 +1069,13 @@ class _HomePageState extends State<HomePage> {
             child: ListTile(
               leading: const CircleAvatar(
                 backgroundColor: Color(0xFFDCE8E6),
-                child: Icon(
-                  Icons.build_circle,
-                  color: amColor,
-                ),
+                child: Icon(Icons.build_circle, color: amColor),
               ),
-              title: const Text(
-                'سجل الصيانة',
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 17,
-                ),
-              ),
+              title: const Text('سجل الصيانة', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
               subtitle: Text(
                 '${maintenanceRecords.length} عملية صيانة • إجمالي ${money.format(maintenanceTotal)} ل.س',
               ),
-              trailing: const Icon(
-                Icons.arrow_forward_ios,
-                color: amColor,
-                size: 18,
-              ),
+              trailing: const Icon(Icons.arrow_forward_ios, color: amColor, size: 18),
               onTap: openMaintenanceRegister,
             ),
           ),
@@ -1445,10 +1085,6 @@ class _HomePageState extends State<HomePage> {
     );
   }
 }
-
-// =======================================================
-// شاشة سجل المصاريف المستقلة
-// =======================================================
 
 class ExpenseRegisterPage extends StatefulWidget {
   final List> expenses;
@@ -1471,18 +1107,14 @@ class ExpenseRegisterPage extends StatefulWidget {
   });
 
   @override
-  State<ExpenseRegisterPage> createState() =>
-      _ExpenseRegisterPageState();
+  State<ExpenseRegisterPage> createState() => _ExpenseRegisterPageState();
 }
 
 class _ExpenseRegisterPageState extends State<ExpenseRegisterPage> {
   late DateTime selectedMonth;
-
   String selectedCategory = 'الكل';
   String searchText = '';
-
-  final TextEditingController searchController =
-      TextEditingController();
+  final TextEditingController searchController = TextEditingController();
 
   @override
   void initState() {
@@ -1511,50 +1143,30 @@ class _ExpenseRegisterPageState extends State<ExpenseRegisterPage> {
       'تشرين الثاني',
       'كانون الأول',
     ];
-
     return '${d.month.toString().padLeft(2, '0')} - ${months[d.month - 1]} ${d.year}';
   }
 
-  bool sameMonth(DateTime a, DateTime b) =>
-      a.year == b.year && a.month == b.month;
+  bool sameMonth(DateTime a, DateTime b) => a.year == b.year && a.month == b.month;
 
   List> get filteredExpenses {
     final query = searchText.trim().toLowerCase();
-
     return widget.expenses.where((e) {
       final d = DateTime.tryParse('${e['date'] ?? ''}');
-
-      if (d == null || !sameMonth(d, selectedMonth)) {
-        return false;
-      }
-
-      if (selectedCategory != 'الكل' &&
-          '${e['category'] ?? ''}' != selectedCategory) {
-        return false;
-      }
-
+      if (d == null || !sameMonth(d, selectedMonth)) return false;
+      if (selectedCategory != 'الكل' && '${e['category'] ?? ''}' != selectedCategory) return false;
       if (query.isNotEmpty) {
-        final category = '${e['category'] ?? ''}'.toLowerCase();
-        final notes = '${e['notes'] ?? ''}'.toLowerCase();
-        final amount = '${e['amount'] ?? ''}'.toLowerCase();
-        final km = '${e['km'] ?? ''}'.toLowerCase();
-        final date = '${e['date'] ?? ''}'.toLowerCase();
-
-        final matches = category.contains(query) ||
-            notes.contains(query) ||
-            amount.contains(query) ||
-            km.contains(query) ||
-            date.contains(query);
-
+        final matches = '${e['category'] ?? ''}'.toLowerCase().contains(query) ||
+            '${e['notes'] ?? ''}'.toLowerCase().contains(query) ||
+            '${e['amount'] ?? ''}'.toLowerCase().contains(query) ||
+            '${e['km'] ?? ''}'.toLowerCase().contains(query) ||
+            '${e['date'] ?? ''}'.toLowerCase().contains(query);
         if (!matches) return false;
       }
-
       return true;
     }).toList()
       ..sort((a, b) {
         final da = DateTime.tryParse('${a['date'] ?? ''}');
         final db = DateTime.tryParse('${b['date'] ?? ''}');
-
         if (da == null || db == null) return 0;
         return db.compareTo(da);
       });
@@ -1562,35 +1174,22 @@ class _ExpenseRegisterPageState extends State<ExpenseRegisterPage> {
 
   int get filteredTotal => filteredExpenses.fold<int>(
         0,
-        (sum, e) =>
-            sum + ((e['amount'] as num?)?.toInt() ?? 0),
+        (sum, e) => sum + ((e['amount'] as num?)?.toInt() ?? 0),
       );
-
-  int getIndex(Map<String, dynamic> item) {
-    return widget.expenses.indexOf(item);
-  }
 
   @override
   Widget build(BuildContext context) {
     final results = filteredExpenses;
-
     final categories = <String>[
       'الكل',
       ...{
         ...expenseCategories,
-        ...widget.expenses
-            .map((e) => '${e['category'] ?? ''}')
-            .where((v) => v.isNotEmpty),
+        ...widget.expenses.map((e) => '${e['category'] ?? ''}').where((v) => v.isNotEmpty),
       },
     ];
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          'سجل المصاريف',
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
-      ),
+      appBar: AppBar(title: const Text('سجل المصاريف', style: TextStyle(fontWeight: FontWeight.bold))),
       body: Column(
         children: [
           Padding(
@@ -1598,46 +1197,32 @@ class _ExpenseRegisterPageState extends State<ExpenseRegisterPage> {
             child: Column(
               children: [
                 DropdownButtonFormField<DateTime>(
-                  value: widget.availableMonths.any(
-                    (m) => sameMonth(m, selectedMonth),
-                  )
-                      ? widget.availableMonths.firstWhere(
-                          (m) => sameMonth(m, selectedMonth),
-                        )
+                  initialValue: widget.availableMonths.any((m) => sameMonth(m, selectedMonth))
+                      ? widget.availableMonths.firstWhere((m) => sameMonth(m, selectedMonth))
                       : selectedMonth,
                   decoration: const InputDecoration(
                     labelText: 'الشهر',
                     prefixIcon: Icon(Icons.calendar_month),
                   ),
-                  items: widget.availableMonths.map((m) {
-                    return DropdownMenuItem<DateTime>(
-                      value: m,
-                      child: Text(monthLabel(m)),
-                    );
-                  }).toList(),
+                  items: widget.availableMonths
+                      .map((m) => DropdownMenuItem<DateTime>(value: m, child: Text(monthLabel(m))))
+                      .toList(),
                   onChanged: (value) {
-                    if (value != null) {
-                      setState(() => selectedMonth = value);
-                    }
+                    if (value != null) setState(() => selectedMonth = value);
                   },
                 ),
                 const SizedBox(height: 10),
                 DropdownButtonFormField<String>(
-                  value: selectedCategory,
+                  initialValue: selectedCategory,
                   decoration: const InputDecoration(
                     labelText: 'نوع المصروف',
                     prefixIcon: Icon(Icons.category),
                   ),
-                  items: categories.map((c) {
-                    return DropdownMenuItem<String>(
-                      value: c,
-                      child: Text(c),
-                    );
-                  }).toList(),
+                  items: categories
+                      .map((c) => DropdownMenuItem<String>(value: c, child: Text(c)))
+                      .toList(),
                   onChanged: (value) {
-                    if (value != null) {
-                      setState(() => selectedCategory = value);
-                    }
+                    if (value != null) setState(() => selectedCategory = value);
                   },
                 ),
                 const SizedBox(height: 10),
@@ -1645,8 +1230,7 @@ class _ExpenseRegisterPageState extends State<ExpenseRegisterPage> {
                   controller: searchController,
                   decoration: InputDecoration(
                     labelText: 'بحث في المصاريف',
-                    hintText:
-                        'ابحث بالفئة أو المبلغ أو الملاحظات أو العداد',
+                    hintText: 'ابحث بالفئة أو المبلغ أو الملاحظات أو العداد',
                     prefixIcon: const Icon(Icons.search),
                     suffixIcon: searchText.isNotEmpty
                         ? IconButton(
@@ -1658,9 +1242,7 @@ class _ExpenseRegisterPageState extends State<ExpenseRegisterPage> {
                           )
                         : null,
                   ),
-                  onChanged: (value) {
-                    setState(() => searchText = value);
-                  },
+                  onChanged: (value) => setState(() => searchText = value),
                 ),
                 const SizedBox(height: 10),
                 Card(
@@ -1668,34 +1250,18 @@ class _ExpenseRegisterPageState extends State<ExpenseRegisterPage> {
                   child: Padding(
                     padding: const EdgeInsets.all(14),
                     child: Row(
-                      mainAxisAlignment:
-                          MainAxisAlignment.spaceBetween,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Column(
-                          crossAxisAlignment:
-                              CrossAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
-                              'مجموع المصاريف المعروضة',
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            Text(
-                              '${results.length} مصروف',
-                              style: const TextStyle(
-                                color: Colors.black54,
-                              ),
-                            ),
+                            const Text('مجموع المصاريف المعروضة', style: TextStyle(fontWeight: FontWeight.bold)),
+                            Text('${results.length} مصروف', style: const TextStyle(color: Colors.black54)),
                           ],
                         ),
                         Text(
                           '${widget.money.format(filteredTotal)} ل.س',
-                          style: const TextStyle(
-                            color: amColor,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 19,
-                          ),
+                          style: const TextStyle(color: amColor, fontWeight: FontWeight.bold, fontSize: 19),
                         ),
                       ],
                     ),
@@ -1706,80 +1272,45 @@ class _ExpenseRegisterPageState extends State<ExpenseRegisterPage> {
           ),
           Expanded(
             child: results.isEmpty
-                ? const Center(
-                    child: Text(
-                      'لا توجد مصاريف مطابقة للبحث والتصفية',
-                      textAlign: TextAlign.center,
-                    ),
-                  )
+                ? const Center(child: Text('لا توجد مصاريف مطابقة للبحث والتصفية', textAlign: TextAlign.center))
                 : ListView.builder(
-                    padding: const EdgeInsets.fromLTRB(
-                      12,
-                      0,
-                      12,
-                      20,
-                    ),
+                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 20),
                     itemCount: results.length,
                     itemBuilder: (context, index) {
                       final item = results[index];
-                      final originalIndex = getIndex(item);
-
-                      final d = DateTime.tryParse(
-                        '${item['date'] ?? ''}',
-                      );
-
+                      final originalIndex = widget.expenses.indexOf(item);
+                      final d = DateTime.tryParse('${item['date'] ?? ''}');
                       return Card(
                         child: ListTile(
-                          leading: const CircleAvatar(
-                            child: Icon(Icons.receipt_long),
-                          ),
-                          title: Text(
-                            '${item['category'] ?? ''}',
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
+                          leading: const CircleAvatar(child: Icon(Icons.receipt_long)),
+                          title: Text('${item['category'] ?? ''}', style: const TextStyle(fontWeight: FontWeight.bold)),
                           subtitle: Text(
-                            '${d == null ? '' : widget.dateFormat.format(d)}'
-                            '  •  ${item['km'] ?? '-'} كم\n'
-                            '${item['notes'] ?? ''}',
+                            '${d == null ? '' : widget.dateFormat.format(d)}  •  ${item['km'] ?? '-'} كم\n${item['notes'] ?? ''}',
                           ),
                           isThreeLine: true,
                           trailing: Column(
-                            mainAxisAlignment:
-                                MainAxisAlignment.center,
+                            mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Text(
                                 '${widget.money.format((item['amount'] as num?)?.toInt() ?? 0)} ل.س',
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 12,
-                                ),
+                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
                               ),
                               PopupMenuButton<String>(
                                 padding: EdgeInsets.zero,
                                 onSelected: (value) async {
                                   if (originalIndex < 0) return;
-
                                   if (value == 'edit') {
                                     await widget.onEdit(originalIndex);
                                     if (mounted) setState(() {});
                                   }
-
                                   if (value == 'delete') {
                                     await widget.onDelete(originalIndex);
                                     if (mounted) setState(() {});
                                   }
                                 },
                                 itemBuilder: (_) => const [
-                                  PopupMenuItem(
-                                    value: 'edit',
-                                    child: Text('تعديل'),
-                                  ),
-                                  PopupMenuItem(
-                                    value: 'delete',
-                                    child: Text('حذف'),
-                                  ),
+                                  PopupMenuItem(value: 'edit', child: Text('تعديل')),
+                                  PopupMenuItem(value: 'delete', child: Text('حذف')),
                                 ],
                               ),
                             ],
@@ -1794,10 +1325,6 @@ class _ExpenseRegisterPageState extends State<ExpenseRegisterPage> {
     );
   }
 }
-
-// =======================================================
-// شاشة سجل الصيانة المستقلة
-// =======================================================
 
 class MaintenanceRegisterPage extends StatefulWidget {
   final List> records;
@@ -1818,16 +1345,13 @@ class MaintenanceRegisterPage extends StatefulWidget {
   });
 
   @override
-  State<MaintenanceRegisterPage> createState() =>
-      _MaintenanceRegisterPageState();
+  State<MaintenanceRegisterPage> createState() => _MaintenanceRegisterPageState();
 }
 
-class _MaintenanceRegisterPageState
-    extends State<MaintenanceRegisterPage> {
+class _MaintenanceRegisterPageState extends State<MaintenanceRegisterPage> {
   int get total => widget.records.fold<int>(
         0,
-        (sum, item) =>
-            sum + ((item['amount'] as num?)?.toInt() ?? 0),
+        (sum, item) => sum + ((item['amount'] as num?)?.toInt() ?? 0),
       );
 
   @override
@@ -1836,18 +1360,12 @@ class _MaintenanceRegisterPageState
       ..sort((a, b) {
         final da = DateTime.tryParse('${a['date'] ?? ''}');
         final db = DateTime.tryParse('${b['date'] ?? ''}');
-
         if (da == null || db == null) return 0;
         return db.compareTo(da);
       });
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          'سجل الصيانة',
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
-      ),
+      appBar: AppBar(title: const Text('سجل الصيانة', style: TextStyle(fontWeight: FontWeight.bold))),
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'addMaintenanceButton',
         onPressed: () async {
@@ -1869,33 +1387,18 @@ class _MaintenanceRegisterPageState
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Column(
-                      crossAxisAlignment:
-                          CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'إجمالي تكاليف الصيانة',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
+                        const Text('إجمالي تكاليف الصيانة', style: TextStyle(fontWeight: FontWeight.bold)),
                         const SizedBox(height: 5),
-                        Text(
-                          '${records.length} عملية صيانة',
-                          style: const TextStyle(
-                            color: Colors.black54,
-                          ),
-                        ),
+                        Text('${records.length} عملية صيانة', style: const TextStyle(color: Colors.black54)),
                       ],
                     ),
                     Flexible(
                       child: Text(
                         '${widget.money.format(total)} ل.س',
                         textAlign: TextAlign.end,
-                        style: const TextStyle(
-                          color: amColor,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 19,
-                        ),
+                        style: const TextStyle(color: amColor, fontWeight: FontWeight.bold, fontSize: 19),
                       ),
                     ),
                   ],
@@ -1909,56 +1412,28 @@ class _MaintenanceRegisterPageState
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(
-                          Icons.build_circle_outlined,
-                          size: 65,
-                          color: Colors.grey,
-                        ),
+                        Icon(Icons.build_circle_outlined, size: 65, color: Colors.grey),
                         SizedBox(height: 12),
-                        Text(
-                          'لا توجد عمليات صيانة حتى الآن',
-                          style: TextStyle(
-                            color: Colors.black54,
-                            fontSize: 16,
-                          ),
-                        ),
+                        Text('لا توجد عمليات صيانة حتى الآن', style: TextStyle(color: Colors.black54, fontSize: 16)),
                         SizedBox(height: 5),
                         Text('اضغط إضافة صيانة لتسجيل أول عملية'),
                       ],
                     ),
                   )
                 : ListView.builder(
-                    padding: const EdgeInsets.fromLTRB(
-                      12,
-                      0,
-                      12,
-                      90,
-                    ),
+                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 90),
                     itemCount: records.length,
                     itemBuilder: (context, index) {
                       final item = records[index];
-                      final originalIndex =
-                          widget.records.indexOf(item);
-
-                      final date = DateTime.tryParse(
-                        '${item['date'] ?? ''}',
-                      );
-
+                      final originalIndex = widget.records.indexOf(item);
+                      final date = DateTime.tryParse('${item['date'] ?? ''}');
                       return Card(
                         child: ListTile(
                           leading: const CircleAvatar(
                             backgroundColor: Color(0xFFDCE8E6),
-                            child: Icon(
-                              Icons.build,
-                              color: amColor,
-                            ),
+                            child: Icon(Icons.build, color: amColor),
                           ),
-                          title: Text(
-                            '${item['type'] ?? 'صيانة'}',
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
+                          title: Text('${item['type'] ?? 'صيانة'}', style: const TextStyle(fontWeight: FontWeight.bold)),
                           subtitle: Padding(
                             padding: const EdgeInsets.only(top: 6),
                             child: Text(
@@ -1971,28 +1446,21 @@ class _MaintenanceRegisterPageState
                           trailing: SizedBox(
                             width: 112,
                             child: Column(
-                              mainAxisAlignment:
-                                  MainAxisAlignment.center,
+                              mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Text(
                                   '${widget.money.format((item['amount'] as num?)?.toInt() ?? 0)} ل.س',
                                   textAlign: TextAlign.center,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 12,
-                                    color: amColor,
-                                  ),
+                                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: amColor),
                                 ),
                                 PopupMenuButton<String>(
                                   padding: EdgeInsets.zero,
                                   onSelected: (value) async {
                                     if (originalIndex < 0) return;
-
                                     if (value == 'edit') {
                                       await widget.onEdit(originalIndex);
                                       if (mounted) setState(() {});
                                     }
-
                                     if (value == 'delete') {
                                       await widget.onDelete(originalIndex);
                                       if (mounted) setState(() {});
@@ -2001,27 +1469,11 @@ class _MaintenanceRegisterPageState
                                   itemBuilder: (_) => const [
                                     PopupMenuItem(
                                       value: 'edit',
-                                      child: Row(
-                                        children: [
-                                          Icon(Icons.edit, size: 19),
-                                          SizedBox(width: 8),
-                                          Text('تعديل'),
-                                        ],
-                                      ),
+                                      child: Row(children: [Icon(Icons.edit, size: 19), SizedBox(width: 8), Text('تعديل')]),
                                     ),
                                     PopupMenuItem(
                                       value: 'delete',
-                                      child: Row(
-                                        children: [
-                                          Icon(
-                                            Icons.delete,
-                                            size: 19,
-                                            color: Colors.red,
-                                          ),
-                                          SizedBox(width: 8),
-                                          Text('حذف'),
-                                        ],
-                                      ),
+                                      child: Row(children: [Icon(Icons.delete, size: 19, color: Colors.red), SizedBox(width: 8), Text('حذف')]),
                                     ),
                                   ],
                                 ),
