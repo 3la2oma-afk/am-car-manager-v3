@@ -1,10 +1,9 @@
-
 name: Build A.M APK
 
 on:
-  workflow_dispatch:
   push:
-    branches: [main]
+    branches: [ main ]
+  workflow_dispatch:
 
 jobs:
   build:
@@ -14,25 +13,39 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install Flutter
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
-          channel: stable
+          flutter-version: '3.27.1'
+          channel: 'stable'
+          cache: true
 
-      - name: Generate Android project
+      - name: Generate Android project & set compileSdk 36
         run: |
-          flutter create --platforms=android --project-name am_car_manager temp_app
-          cp -R temp_app/android .
-          rm -rf temp_app
+          if [ ! -d "android" ]; then
+            flutter create --platforms=android --org com.am.carmanager .
+          fi
+          if [ -f "android/app/build.gradle.kts" ]; then
+            sed -i 's/compileSdk = .*/compileSdk = 36/; s/targetSdk = .*/targetSdk = 36/' android/app/build.gradle.kts
+          elif [ -f "android/app/build.gradle" ]; then
+            sed -i 's/compileSdkVersion .*/compileSdkVersion 36/; s/compileSdk .*/compileSdk 36/; s/targetSdkVersion .*/targetSdkVersion 36/; s/targetSdk .*/targetSdk 36/' android/app/build.gradle
+          fi
 
-      - name: Get dependencies
+      - name: Install dependencies
         run: flutter pub get
 
       - name: Build APK
         run: flutter build apk --release
 
       - name: Upload APK
+        if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: AM-Android-APK
+          name: AM-APK
           path: build/app/outputs/flutter-apk/app-release.apk
