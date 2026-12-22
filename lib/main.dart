@@ -395,7 +395,9 @@ class _HomePageState extends State<HomePage> {
                 final value = int.tryParse(amount.text.trim());
                 final kmText = km.text.trim();
                 final kmValue = kmText.isEmpty ? null : int.tryParse(kmText);
-                if (value == null || value <= 0 || (kmText.isNotEmpty && (kmValue == null || kmValue < 0))) {
+                if (value == null ||
+                    value <= 0 ||
+                    (kmText.isNotEmpty && (kmValue == null || kmValue < 0))) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(content: Text('تحقق من المبلغ وقراءة العداد')),
                   );
@@ -532,7 +534,9 @@ class _HomePageState extends State<HomePage> {
                 final value = int.tryParse(amount.text.trim());
                 final kmText = km.text.trim();
                 final kmValue = kmText.isEmpty ? null : int.tryParse(kmText);
-                if (value == null || value <= 0 || (kmText.isNotEmpty && (kmValue == null || kmValue < 0))) {
+                if (value == null ||
+                    value <= 0 ||
+                    (kmText.isNotEmpty && (kmValue == null || kmValue < 0))) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(content: Text('تحقق من التكلفة وقراءة العداد')),
                   );
@@ -1058,7 +1062,8 @@ class _HomePageState extends State<HomePage> {
                 backgroundColor: Color(0xFFDCE8E6),
                 child: Icon(Icons.receipt_long, color: amColor),
               ),
-              title: const Text('سجل المصاريف', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
+              title: const Text('سجل المصاريف',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
               subtitle: const Text('عرض المصاريف والبحث والتصفية حسب الشهر والنوع'),
               trailing: const Icon(Icons.arrow_forward_ios, color: amColor, size: 18),
               onTap: openExpenseRegister,
@@ -1071,7 +1076,8 @@ class _HomePageState extends State<HomePage> {
                 backgroundColor: Color(0xFFDCE8E6),
                 child: Icon(Icons.build_circle, color: amColor),
               ),
-              title: const Text('سجل الصيانة', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
+              title: const Text('سجل الصيانة',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
               subtitle: Text(
                 '${maintenanceRecords.length} عملية صيانة • إجمالي ${money.format(maintenanceTotal)} ل.س',
               ),
@@ -1189,7 +1195,8 @@ class _ExpenseRegisterPageState extends State<ExpenseRegisterPage> {
     ];
 
     return Scaffold(
-      appBar: AppBar(title: const Text('سجل المصاريف', style: TextStyle(fontWeight: FontWeight.bold))),
+      appBar: AppBar(
+          title: const Text('سجل المصاريف', style: TextStyle(fontWeight: FontWeight.bold))),
       body: Column(
         children: [
           Padding(
@@ -1255,13 +1262,16 @@ class _ExpenseRegisterPageState extends State<ExpenseRegisterPage> {
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text('مجموع المصاريف المعروضة', style: TextStyle(fontWeight: FontWeight.bold)),
-                            Text('${results.length} مصروف', style: const TextStyle(color: Colors.black54)),
+                            const Text('مجموع المصاريف المعروضة',
+                                style: TextStyle(fontWeight: FontWeight.bold)),
+                            Text('${results.length} مصروف',
+                                style: const TextStyle(color: Colors.black54)),
                           ],
                         ),
                         Text(
                           '${widget.money.format(filteredTotal)} ل.س',
-                          style: const TextStyle(color: amColor, fontWeight: FontWeight.bold, fontSize: 19),
+                          style: const TextStyle(
+                              color: amColor, fontWeight: FontWeight.bold, fontSize: 19),
                         ),
                       ],
                     ),
@@ -1272,7 +1282,8 @@ class _ExpenseRegisterPageState extends State<ExpenseRegisterPage> {
           ),
           Expanded(
             child: results.isEmpty
-                ? const Center(child: Text('لا توجد مصاريف مطابقة للبحث والتصفية', textAlign: TextAlign.center))
+                ? const Center(
+                    child: Text('لا توجد مصاريف مطابقة للبحث والتصفية', textAlign: TextAlign.center))
                 : ListView.builder(
                     padding: const EdgeInsets.fromLTRB(12, 0, 12, 20),
                     itemCount: results.length,
@@ -1283,7 +1294,8 @@ class _ExpenseRegisterPageState extends State<ExpenseRegisterPage> {
                       return Card(
                         child: ListTile(
                           leading: const CircleAvatar(child: Icon(Icons.receipt_long)),
-                          title: Text('${item['category'] ?? ''}', style: const TextStyle(fontWeight: FontWeight.bold)),
+                          title: Text('${item['category'] ?? ''}',
+                              style: const TextStyle(fontWeight: FontWeight.bold)),
                           subtitle: Text(
                             '${d == null ? '' : widget.dateFormat.format(d)}  •  ${item['km'] ?? '-'} كم\n${item['notes'] ?? ''}',
                           ),
@@ -1365,7 +1377,8 @@ class _MaintenanceRegisterPageState extends State<MaintenanceRegisterPage> {
       });
 
     return Scaffold(
-      appBar: AppBar(title: const Text('سجل الصيانة', style: TextStyle(fontWeight: FontWeight.bold))),
+      appBar:
+          AppBar(title: const Text('سجل الصيانة', style: TextStyle(fontWeight: FontWeight.bold))),
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'addMaintenanceButton',
         onPressed: () async {
@@ -1389,16 +1402,19 @@ class _MaintenanceRegisterPageState extends State<MaintenanceRegisterPage> {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('إجمالي تكاليف الصيانة', style: TextStyle(fontWeight: FontWeight.bold)),
+                        const Text('إجمالي تكاليف الصيانة',
+                            style: TextStyle(fontWeight: FontWeight.bold)),
                         const SizedBox(height: 5),
-                        Text('${records.length} عملية صيانة', style: const TextStyle(color: Colors.black54)),
+                        Text('${records.length} عملية صيانة',
+                            style: const TextStyle(color: Colors.black54)),
                       ],
                     ),
                     Flexible(
                       child: Text(
                         '${widget.money.format(total)} ل.س',
                         textAlign: TextAlign.end,
-                        style: const TextStyle(color: amColor, fontWeight: FontWeight.bold, fontSize: 19),
+                        style: const TextStyle(
+                            color: amColor, fontWeight: FontWeight.bold, fontSize: 19),
                       ),
                     ),
                   ],
@@ -1414,7 +1430,8 @@ class _MaintenanceRegisterPageState extends State<MaintenanceRegisterPage> {
                       children: [
                         Icon(Icons.build_circle_outlined, size: 65, color: Colors.grey),
                         SizedBox(height: 12),
-                        Text('لا توجد عمليات صيانة حتى الآن', style: TextStyle(color: Colors.black54, fontSize: 16)),
+                        Text('لا توجد عمليات صيانة حتى الآن',
+                            style: TextStyle(color: Colors.black54, fontSize: 16)),
                         SizedBox(height: 5),
                         Text('اضغط إضافة صيانة لتسجيل أول عملية'),
                       ],
@@ -1433,7 +1450,8 @@ class _MaintenanceRegisterPageState extends State<MaintenanceRegisterPage> {
                             backgroundColor: Color(0xFFDCE8E6),
                             child: Icon(Icons.build, color: amColor),
                           ),
-                          title: Text('${item['type'] ?? 'صيانة'}', style: const TextStyle(fontWeight: FontWeight.bold)),
+                          title: Text('${item['type'] ?? 'صيانة'}',
+                              style: const TextStyle(fontWeight: FontWeight.bold)),
                           subtitle: Padding(
                             padding: const EdgeInsets.only(top: 6),
                             child: Text(
@@ -1451,7 +1469,8 @@ class _MaintenanceRegisterPageState extends State<MaintenanceRegisterPage> {
                                 Text(
                                   '${widget.money.format((item['amount'] as num?)?.toInt() ?? 0)} ل.س',
                                   textAlign: TextAlign.center,
-                                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: amColor),
+                                  style: const TextStyle(
+                                      fontWeight: FontWeight.bold, fontSize: 12, color: amColor),
                                 ),
                                 PopupMenuButton<String>(
                                   padding: EdgeInsets.zero,
@@ -1469,11 +1488,19 @@ class _MaintenanceRegisterPageState extends State<MaintenanceRegisterPage> {
                                   itemBuilder: (_) => const [
                                     PopupMenuItem(
                                       value: 'edit',
-                                      child: Row(children: [Icon(Icons.edit, size: 19), SizedBox(width: 8), Text('تعديل')]),
+                                      child: Row(children: [
+                                        Icon(Icons.edit, size: 19),
+                                        SizedBox(width: 8),
+                                        Text('تعديل'),
+                                      ]),
                                     ),
                                     PopupMenuItem(
                                       value: 'delete',
-                                      child: Row(children: [Icon(Icons.delete, size: 19, color: Colors.red), SizedBox(width: 8), Text('حذف')]),
+                                      child: Row(children: [
+                                        Icon(Icons.delete, size: 19, color: Colors.red),
+                                        SizedBox(width: 8),
+                                        Text('حذف'),
+                                      ]),
                                     ),
                                   ],
                                 ),
