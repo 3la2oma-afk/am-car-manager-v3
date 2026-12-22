@@ -11,6 +11,8 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+typedef JsonMap = Map<String, dynamic>;
+
 const Color amColor = Color(0xFF167D70);
 const String logoAsset = 'file_00000000d82481f4a99ea1e7ba3d8ad2.png';
 
@@ -98,8 +100,8 @@ class _HomePageState extends State<HomePage> {
   int currentKm = 0;
   int nextOilKm = 5000;
 
-  List> expenses = [];
-  List> maintenanceRecords = [];
+  List<JsonMap> expenses = [];
+  List<JsonMap> maintenanceRecords = [];
 
   DateTime selectedMonth = DateTime(DateTime.now().year, DateTime.now().month);
 
@@ -129,7 +131,7 @@ class _HomePageState extends State<HomePage> {
 
   bool sameMonth(DateTime a, DateTime b) => a.year == b.year && a.month == b.month;
 
-  List> get filteredExpenses => expenses.where((e) {
+  List<JsonMap> get filteredExpenses => expenses.where((e) {
         final d = DateTime.tryParse('${e['date'] ?? ''}');
         return d != null && sameMonth(d, selectedMonth);
       }).toList();
@@ -163,10 +165,7 @@ class _HomePageState extends State<HomePage> {
       if (raw != null && raw.isNotEmpty) {
         final decoded = jsonDecode(raw);
         if (decoded is List) {
-          expenses = decoded
-              .whereType()
-              .map((e) => Map<String, dynamic>.from(e))
-              .toList();
+          expenses = decoded.whereType().map((e) => JsonMap.from(e)).toList();
         }
       }
 
@@ -174,10 +173,8 @@ class _HomePageState extends State<HomePage> {
       if (maintenanceRaw != null && maintenanceRaw.isNotEmpty) {
         final decodedMaintenance = jsonDecode(maintenanceRaw);
         if (decodedMaintenance is List) {
-          maintenanceRecords = decodedMaintenance
-              .whereType()
-              .map((e) => Map<String, dynamic>.from(e))
-              .toList();
+          maintenanceRecords =
+              decodedMaintenance.whereType().map((e) => JsonMap.from(e)).toList();
         }
       }
     } catch (e) {
@@ -213,7 +210,7 @@ class _HomePageState extends State<HomePage> {
     final type = TextEditingController(text: carType);
     final number = TextEditingController(text: plate);
 
-    final result = await showDialog<bool>(
+    final result = await showDialog(
       context: context,
       useRootNavigator: true,
       builder: (dialogContext) => AlertDialog(
@@ -263,7 +260,7 @@ class _HomePageState extends State<HomePage> {
     final current = TextEditingController(text: '$currentKm');
     final next = TextEditingController(text: '$nextOilKm');
 
-    final result = await showDialog<bool>(
+    final result = await showDialog(
       context: context,
       useRootNavigator: true,
       builder: (dialogContext) => AlertDialog(
@@ -330,7 +327,7 @@ class _HomePageState extends State<HomePage> {
     String category = categories.contains(oldCategory) ? oldCategory : categories.first;
     DateTime date = DateTime.tryParse('${old?['date'] ?? ''}') ?? DateTime.now();
 
-    final result = await showDialog>(
+    final rawResult = await showDialog(
       context: context,
       useRootNavigator: true,
       builder: (dialogContext) => StatefulBuilder(
@@ -403,7 +400,7 @@ class _HomePageState extends State<HomePage> {
                   );
                   return;
                 }
-                Navigator.of(dialogContext).pop({
+                Navigator.of(dialogContext).pop(<String, dynamic>{
                   'category': category,
                   'amount': value,
                   'km': kmValue,
@@ -418,6 +415,7 @@ class _HomePageState extends State<HomePage> {
       ),
     );
 
+    final result = rawResult is Map ? JsonMap.from(rawResult) : null;
     if (result != null && mounted) {
       final enteredKm = result['km'] as int?;
       setState(() {
@@ -443,7 +441,7 @@ class _HomePageState extends State<HomePage> {
 
   Future<void> deleteExpense(int index) async {
     if (index < 0 || index >= expenses.length) return;
-    final yes = await showDialog<bool>(
+    final yes = await showDialog(
       context: context,
       builder: (dctx) => AlertDialog(
         title: const Text('حذف المصروف'),
@@ -475,7 +473,7 @@ class _HomePageState extends State<HomePage> {
     String type = types.contains(oldType) ? oldType : types.first;
     DateTime date = DateTime.tryParse('${old?['date'] ?? ''}') ?? DateTime.now();
 
-    final result = await showDialog>(
+    final rawResult = await showDialog(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (dialogContext, refreshDialog) => AlertDialog(
@@ -542,7 +540,7 @@ class _HomePageState extends State<HomePage> {
                   );
                   return;
                 }
-                Navigator.pop(dialogContext, {
+                Navigator.pop(dialogContext, <String, dynamic>{
                   'type': type,
                   'amount': value,
                   'km': kmValue,
@@ -557,6 +555,7 @@ class _HomePageState extends State<HomePage> {
       ),
     );
 
+    final result = rawResult is Map ? JsonMap.from(rawResult) : null;
     if (result != null && mounted) {
       final enteredKm = result['km'] as int?;
       setState(() {
@@ -580,7 +579,7 @@ class _HomePageState extends State<HomePage> {
 
   Future<void> deleteMaintenance(int index) async {
     if (index < 0 || index >= maintenanceRecords.length) return;
-    final yes = await showDialog<bool>(
+    final yes = await showDialog(
       context: context,
       builder: (dctx) => AlertDialog(
         title: const Text('حذف عملية الصيانة'),
@@ -702,7 +701,7 @@ class _HomePageState extends State<HomePage> {
     return result;
   }
 
-  Map<String, dynamic> makeBackupData() => {
+  JsonMap makeBackupData() => {
         'carType': carType,
         'plate': plate,
         'photoPath': photoPath,
@@ -751,17 +750,16 @@ class _HomePageState extends State<HomePage> {
       );
       if (picked == null || picked.files.isEmpty || picked.files.single.path == null) return;
 
-      final data = jsonDecode(await File(picked.files.single.path!).readAsString())
-          as Map<String, dynamic>;
+      final data = jsonDecode(await File(picked.files.single.path!).readAsString()) as JsonMap;
 
       final restoredExpenses = (data['expenses'] as List? ?? [])
           .whereType()
-          .map((e) => Map<String, dynamic>.from(e))
+          .map((e) => JsonMap.from(e))
           .toList();
 
       final restoredMaintenance = (data['maintenanceRecords'] as List? ?? [])
           .whereType()
-          .map((e) => Map<String, dynamic>.from(e))
+          .map((e) => JsonMap.from(e))
           .toList();
 
       if (!mounted) return;
@@ -1093,7 +1091,7 @@ class _HomePageState extends State<HomePage> {
 }
 
 class ExpenseRegisterPage extends StatefulWidget {
-  final List> expenses;
+  final List<JsonMap> expenses;
   final List<DateTime> availableMonths;
   final DateTime initialMonth;
   final NumberFormat money;
@@ -1154,7 +1152,7 @@ class _ExpenseRegisterPageState extends State<ExpenseRegisterPage> {
 
   bool sameMonth(DateTime a, DateTime b) => a.year == b.year && a.month == b.month;
 
-  List> get filteredExpenses {
+  List<JsonMap> get filteredExpenses {
     final query = searchText.trim().toLowerCase();
     return widget.expenses.where((e) {
       final d = DateTime.tryParse('${e['date'] ?? ''}');
@@ -1339,7 +1337,7 @@ class _ExpenseRegisterPageState extends State<ExpenseRegisterPage> {
 }
 
 class MaintenanceRegisterPage extends StatefulWidget {
-  final List> records;
+  final List<JsonMap> records;
   final NumberFormat money;
   final DateFormat dateFormat;
   final Future<void> Function() onAdd;
